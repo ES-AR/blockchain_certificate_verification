@@ -1,10 +1,44 @@
 # Structural Diagrams
 
-## Class Diagram
-
 ```mermaid
 classDiagram
+    class FlaskApp {
+        +run()
+        +register_blueprint()
+    }
+
+    class AdminBP {
+        <<Blueprint>>
+        +register()
+        +login()
+        +logout()
+        +dashboard()
+        +upload_certificate()
+        +edit_certificate(cert_id)
+        +delete_certificate(cert_id)
+        +success(cert_id)
+    }
+
+    class SuperAdminBP {
+        <<Blueprint>>
+        +login()
+        +dashboard()
+        +add_admin()
+        +view_admin(admin_id)
+        +edit_admin(admin_id)
+        +delete_admin(admin_id)
+        +logout()
+    }
+
+    class UserBP {
+        <<Blueprint>>
+        +verify_page()
+        +about_page()
+        +contact_page()
+    }
+
     class Certificate {
+        <<Entity>>
         +int id
         +String student_name
         +String reg_number
@@ -25,6 +59,7 @@ classDiagram
     }
 
     class Admin {
+        <<Entity>>
         +int id
         +String username
         +String email
@@ -32,38 +67,38 @@ classDiagram
         +DateTime created_at
         +String school_name
         +set_password(password)
-        +check_password(password)
+        +check_password(password) bool
         +__repr__()
     }
 
     class SuperAdmin {
+        <<Entity>>
         +int id
         +String username
         +String email
         +String password_hash
         +DateTime created_at
         +set_password(password)
-        +check_password(password)
+        +check_password(password) bool
         +__repr__()
     }
 
     class Blockchain {
-        +List chain
-        +create_genesis_block()
+        <<Module>>
         +get_last_hash()
         +add_block(data)
-        +is_chain_valid()
     }
 
-    class Block {
-        +int index
-        +String timestamp
-        +dict data
-        +String previous_hash
-        +String hash
-        +compute_hash()
-    }
+    FlaskApp --> AdminBP : Registers
+    FlaskApp --> SuperAdminBP : Registers
+    FlaskApp --> UserBP : Registers
 
-    Blockchain *-- Block : contains
-    Certificate -- Blockchain : references (index, hash)
+    AdminBP ..> Admin : Uses
+    AdminBP ..> Certificate : Uses
+    AdminBP ..> Blockchain : Uses
+
+    SuperAdminBP ..> Admin : Uses
+    SuperAdminBP ..> SuperAdmin : Uses
+
+    UserBP ..> Certificate : Uses
 ```
