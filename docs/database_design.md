@@ -1,7 +1,5 @@
 # Database Design
 
-## Entity Relationship Diagram (ERD)
-
 ```mermaid
 erDiagram
     CERTIFICATE {
@@ -40,8 +38,6 @@ erDiagram
         datetime created_at
     }
 
-    ADMIN ||--o{ CERTIFICATE : "manages (via institution name)"
-    SUPER_ADMIN ||--o{ ADMIN : "manages accounts"
+    SUPER_ADMIN ||--o{ ADMIN : "manages"
+    ADMIN ||--o{ CERTIFICATE : "uploads & manages for institution"
 ```
-
-**Note:** The relationship between `ADMIN` and `CERTIFICATE` is logical, based on the `institution` field in `CERTIFICATE` matching the `school_name` field in `ADMIN`. There is no strict foreign key constraint in the current schema.

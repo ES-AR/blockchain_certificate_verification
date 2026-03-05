@@ -1,45 +1,32 @@
 # Behavioral Diagrams
 
-## Certificate Upload and Verification Flow (Sequence Diagram)
-
 ```mermaid
 sequenceDiagram
-    participant User as Student / Guest
-    participant Admin as School Admin
-    participant Server as Web Server (Flask)
-    participant DB as Database (SQLite)
-    participant BC as Blockchain (Memory/DB)
+    autonumber
+    actor Guest as Guest / Verifier
+    participant UI as Web Interface (Frontend)
+    participant UserBP as User Routes (Backend)
+    participant DB as SQLite Database
 
-    Note over Admin, BC: Certificate Upload Process
+    Guest->>UI: Visit /verify page
+    UI-->>Guest: Show verification form
+    Guest->>UI: Enter Certificate Hash or Registration Number
+    UI->>UserBP: POST /verify (query)
+    UserBP->>UserBP: Validate input (check if empty)
 
-    Admin->>Server: Login(email, password)
-    Server->>DB: Validate Credentials
-    DB-->>Server: Valid
-    Server-->>Admin: Dashboard
+    alt If input is empty
+        UserBP-->>UI: Return flash message (Warning)
+        UI-->>Guest: Display Warning "Please enter query"
+    else If input is provided
+        UserBP->>DB: Query Certificate (Reg Number OR Hash)
+        DB-->>UserBP: Return Certificate Details (or None)
 
-    Admin->>Server: Upload Certificate(Data + Files)
-    Server->>Server: Validate Input & Check Duplicates
-    Server->>Server: Save Files (Local Storage)
-    Server->>Server: Generate Hash (SHA-256)
-
-    Server->>BC: Add Block(Data, Hash)
-    BC-->>Server: Return Block Index
-
-    Server->>DB: Save Certificate Record(Data, Hash, Index)
-    DB-->>Server: Success
-    Server-->>Admin: Upload Success Message
-
-    Note over User, BC: Certificate Verification Process
-
-    User->>Server: Visit Verify Page
-    User->>Server: Submit Query(Reg No OR Hash)
-    Server->>DB: Query Certificate
-
-    alt Certificate Found
-        DB-->>Server: Certificate Data
-        Server-->>User: Display Certificate Details
-    else Not Found
-        DB-->>Server: Null
-        Server-->>User: Display "Not Found" Message
+        alt Certificate Found
+            UserBP-->>UI: Render result.html with certificate details
+            UI-->>Guest: Display Verified Certificate & Student Info
+        else Certificate Not Found
+            UserBP-->>UI: Render verify.html with flash message (Danger)
+            UI-->>Guest: Display Error "No matching certificate found"
+        end
     end
 ```

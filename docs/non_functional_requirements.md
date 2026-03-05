@@ -1,29 +1,26 @@
 # Non-Functional Requirements
 
-## 1. Security
-- **Authentication:** The system shall use secure password hashing (PBKDF2 via Werkzeug) for storing user credentials.
-- **Access Control:** The system shall enforce role-based access control (RBAC) to restrict access to sensitive functionalities (e.g., certificate uploads, admin management).
-- **Session Management:** The system shall use secure, signed cookies for session management to prevent session hijacking.
-- **Input Validation:** The system shall validate user inputs (e.g., registration numbers, file uploads) to prevent common web vulnerabilities like SQL injection and cross-site scripting (XSS).
-- **Secure File Handling:** Uploaded files (certificates and passport photos) shall be sanitized using `secure_filename` to prevent directory traversal attacks.
-- **CSRF Protection:** Forms shall be protected against Cross-Site Request Forgery (CSRF) attacks (implied by Flask usage, though not explicitly seen in snippets).
+### 1. Technology Stack
+- **Framework**: The application shall be built using the Flask web framework (Python).
+- **Database**: The primary database shall be SQLite (using SQLAlchemy ORM).
+- **Templating**: Jinja2 shall be used for server-side HTML rendering.
+- **Data Verification**: A custom blockchain data structure or equivalent cryptographic hashing (SHA-256) shall be used to ensure the immutability of certificates.
 
-## 2. Performance & Scalability
-- **Database:** The system currently uses SQLite, which is suitable for small-scale deployments but may become a bottleneck under high concurrent write loads due to locking mechanisms.
-- **File Storage:** Certificates and images are stored on the local file system. This limits scalability across multiple servers. Future iterations should consider cloud storage (e.g., AWS S3).
-- **Blockchain Limitations:** The current blockchain implementation relies on an in-memory structure (`blockchain/blockchain.py`) which resets upon application restart. While certificate data and hashes are persisted in the database, the chain's continuity in memory is not durable across restarts.
+### 2. Security
+- **Authentication**: Role-based access control (RBAC) shall be implemented using Flask sessions to separate Super Admins, Admins, and Guests.
+- **Password Protection**: Passwords for Admins and Super Admins shall be securely hashed using Werkzeug (`generate_password_hash` and `check_password_hash`) before being stored.
+- **Data Integrity**: Certificates shall be uniquely identified and verified by cryptographic hashes generated from the file contents and student metadata.
+- **File Validation**: Uploaded certificates and passport photos must be validated against allowed extensions (`pdf`, `jpg`, `jpeg`, `png`) and use `secure_filename()` to prevent path traversal attacks.
 
-## 3. Reliability & Availability
-- **Uptime:** The system relies on a single application server instance. High availability would require load balancing and redundant server instances.
-- **Data Integrity:** Certificate hashes ensure that modifications to certificate data can be detected. However, the lack of a distributed ledger means the "blockchain" is centralized and mutable by database administrators.
+### 3. Usability
+- **Error Handling**: The system shall provide clear, user-friendly feedback via flash messages (e.g., success, warning, danger).
+- **Search Capabilities**: Admins and Super Admins shall be able to easily search for records on their respective dashboards.
+- **Verification Input**: The verification interface must support querying by either a registration number or the direct certificate hash.
 
-## 4. Technology Stack
-- **Backend Framework:** Python Flask
-- **Database:** SQLite (via SQLAlchemy ORM)
-- **Frontend:** HTML5, CSS3, Bootstrap, Jinja2 Templating
-- **Cryptography:** SHA-256 for certificate hashing
-- **Blockchain Logic:** Custom Python implementation (Linked List structure)
+### 4. Scalability and Performance
+- **Local Storage**: Uploaded files (certificates and passports) are to be saved on the local file system (in `static/uploads/`) rather than the database to optimize database size and response time.
+- **Efficient Queries**: SQLAlchemy shall manage database relationships and query execution efficiently to accommodate growing records of certificates.
 
-## 5. Deployment
-- **Environment:** The application is designed to run in a Python environment (e.g., Gunicorn/Nginx or development server).
-- **Dependencies:** Managed via `requirements.txt`.
+### 5. Availability and Maintainability
+- **Immutability Record**: The blockchain integration logic must be deterministic so that verification continuously works over time.
+- **Routing**: Application routes shall be modularized into Blueprints (e.g., `admin_bp`, `super_admin_bp`, `user_bp`, `auth_bp`) to allow for easy maintenance.
